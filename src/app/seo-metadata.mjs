@@ -1,7 +1,7 @@
 // Shared by Angular and the static build: one source for crawler and browser metadata.
 export const ORIGIN = 'https://zeleon.store';
 export const BRAND_IMAGE = ORIGIN + '/images/favicon.png';
-export const HERO_IMAGE_PATH = '/images/hero-share.jpg';
+export const HERO_IMAGE_PATH = '/images/hero-share-v2.jpg';
 const HERO_IMAGE_ALT = 'Born to move — three ZELEON energy drink cans';
 export const PAGES = {
   '/': { title: 'ZELEON | Premium Energy Drinks', description: 'Discover ZELEON premium energy drinks. Explore bold flavors and our collection of classic, boost blend, and zero sugar drinks.' },
