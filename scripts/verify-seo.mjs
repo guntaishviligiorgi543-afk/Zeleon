@@ -60,8 +60,11 @@ for (const { url, sizes } of faviconUrls.values()) {
 }
 console.log('Checking public image URLs...');
 for (const url of socialImages) {
-  const response = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(30_000) });
-  assert(response.ok, `Social image unavailable: ${url}`);
+  const image = new URL(url);
+  // Check first-party images against the same build that supplied the metadata.
+  const requestUrl = image.origin === ORIGIN ? new URL(image.pathname + image.search, base) : image;
+  const response = await fetch(requestUrl, { method: 'HEAD', signal: AbortSignal.timeout(30_000) });
+  assert(response.ok, `Social image unavailable: ${requestUrl}`);
   assert.match(response.headers.get('content-type'), /^image\//);
 }
 console.log('Checking private shells and current product aliases...');
