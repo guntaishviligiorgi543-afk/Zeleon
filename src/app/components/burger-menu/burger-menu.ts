@@ -1,6 +1,7 @@
 import { afterNextRender, Component, DestroyRef, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FreeShipping } from '../../services/free-shipping';
 
 @Component({
   imports: [RouterLink, RouterLinkActive],
@@ -17,6 +18,7 @@ export class BurgerMenu {
   readonly signingOut = input(false);
   readonly authError = input('');
   readonly logoutRequested = output<void>();
+  private readonly freeShipping = inject(FreeShipping);
 
   openCart(): void {
     if (!this.opened()) {
@@ -57,6 +59,8 @@ export class BurgerMenu {
 
   open(): void {
     if (!this.mobile?.matches || this.opened()) return;
+    // Keep the free-shipping promo minimized after opening navigation.
+    this.freeShipping.collapse();
     const dialog = this.dialog().nativeElement;
     dialog.showModal();
     this.opened.set(true);

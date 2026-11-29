@@ -83,6 +83,8 @@ export class CartSidebar {
 
   open(): void {
     if (this.phase() === 'open' || this.phase() === 'opening') return;
+    // Opening a modal dismisses the Shop All popup until the next page refresh.
+    this.freeShipping.collapse();
     if (this.cart.authenticated()) void this.refreshCatalog();
     const dialog = this.dialog().nativeElement;
     const panel = dialog.querySelector<HTMLElement>('.cart-panel')!;
