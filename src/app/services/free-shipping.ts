@@ -34,7 +34,7 @@ export class FreeShipping {
   readonly collapsed = signal(false);
   readonly showSuccess = signal(false);
   readonly popupVisible = computed(() =>
-    this.showSuccess() || (this.reminder() && !this.collapsed()));
+    !this.collapsed() && (this.showSuccess() || this.reminder()));
   private lastPhase: 'hidden' | 'reminder' | 'unlocked' = 'hidden';
   private successTimer: ReturnType<typeof setTimeout> | null = null;
 
