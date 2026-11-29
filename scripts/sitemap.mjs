@@ -122,8 +122,8 @@ export function withHead(html, { loc, index = true }, product = null) {
   let tags = `<title>${escapeXml(page.title)}</title>\n` + tag('robots', index ? page.robots : 'noindex, nofollow');
   if (loc && index && page.canonical) {
     tags += `<link rel="canonical" href="${escapeXml(loc)}">\n` + tag('description', page.description);
-    for (const [name, value] of Object.entries({ 'og:title': page.title, 'og:description': page.description, 'og:type': 'website', 'og:url': loc, 'og:image': page.image, 'og:site_name': 'ZELEON', 'og:image:alt': product?.name ?? 'ZELEON logo' })) tags += tag(name, value, 'property');
-    for (const [name, value] of Object.entries({ 'twitter:card': 'summary_large_image', 'twitter:title': page.title, 'twitter:description': page.description, 'twitter:image': page.image, 'twitter:image:alt': product?.name ?? 'ZELEON logo' })) tags += tag(name, value);
+    for (const [name, value] of Object.entries({ 'og:title': page.title, 'og:description': page.description, 'og:type': 'website', 'og:url': loc, 'og:image': page.image, 'og:site_name': 'ZELEON', 'og:image:alt': page.imageAlt })) tags += tag(name, value, 'property');
+    for (const [name, value] of Object.entries({ 'twitter:card': 'summary_large_image', 'twitter:title': page.title, 'twitter:description': page.description, 'twitter:image': page.image, 'twitter:image:alt': page.imageAlt })) tags += tag(name, value);
     for (const schema of page.schemas) tags += `<script type="application/ld+json" data-zeleon-seo>${serializeJson(schema)}</script>\n`;
   }
   return html.replace('</head>', tags + '</head>');

@@ -41,7 +41,7 @@ export class Seo {
     const canonical = url.searchParams.has('supportChat') || url.searchParams.has('supportRating') ? null : page.canonical;
     this.title.setTitle(page.title);
     this.setMeta('description', canonical ? page.description : '');
-    const social: Record<string, string> = { 'og:title': page.title, 'og:description': page.description, 'og:type': 'website', 'og:url': canonical ?? '', 'og:image': page.image, 'og:site_name': 'ZELEON', 'og:image:alt': path.startsWith('/product/') ? this.resolvedProduct?.product.name ?? 'ZELEON' : 'ZELEON logo' };
+    const social: Record<string, string> = { 'og:title': page.title, 'og:description': page.description, 'og:type': 'website', 'og:url': canonical ?? '', 'og:image': page.image, 'og:site_name': 'ZELEON', 'og:image:alt': page.imageAlt };
     for (const [key, value] of Object.entries(social)) this.setMeta(key, canonical ? value : '', 'property');
     for (const [key, value] of Object.entries({ 'twitter:card': 'summary_large_image', 'twitter:title': page.title, 'twitter:description': page.description, 'twitter:image': page.image, 'twitter:image:alt': social['og:image:alt'] })) this.setMeta(key, canonical ? value : '');
     this.document.querySelectorAll('script[data-zeleon-seo]').forEach(script => script.remove());

@@ -4,7 +4,7 @@ import { entriesFor, escapeXml, fetchProducts, renderSitemap, readEntries, withH
 import { mkdtemp, writeFile, rm, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { metadata, serializeJson, safeImage, BRAND_IMAGE } from '../src/app/seo-metadata.mjs';
+import { metadata, serializeJson, safeImage, BRAND_IMAGE, HERO_IMAGE_PATH } from '../src/app/seo-metadata.mjs';
 import { faviconFor, checkFavicon, checkPngFavicon, checkSnippetDirectives } from './search-appearance.mjs';
 
 test('the shared source favicon is a Google-compatible square PNG', async () => {
@@ -69,7 +69,7 @@ test('static product social metadata is parseable, injection safe and private he
   assert.equal(document.querySelector('meta[name="robots"]').content, 'noindex, follow');
   assert.equal(document.querySelectorAll('script').length, 1);
   assert.equal(JSON.parse(document.querySelector('script').textContent).name, item.name);
-  assert.equal(document.querySelector('meta[property="og:image"]').content, BRAND_IMAGE);
+  assert.equal(document.querySelector('meta[property="og:image"]').content, ORIGIN + HERO_IMAGE_PATH);
   const privateDocument = new JSDOM(withHead(html, { index: false })).window.document;
   assert.equal(privateDocument.querySelectorAll('script,link[rel="canonical"],meta[property^="og:"]').length, 0);
   assert.equal(privateDocument.querySelector('meta[name="robots"]').content, 'noindex, nofollow');

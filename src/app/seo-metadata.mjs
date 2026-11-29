@@ -1,6 +1,8 @@
 // Shared by Angular and the static build: one source for crawler and browser metadata.
 export const ORIGIN = 'https://zeleon.store';
 export const BRAND_IMAGE = ORIGIN + '/images/favicon.png';
+export const HERO_IMAGE_PATH = '/images/hero-share.jpg';
+const HERO_IMAGE_ALT = 'Born to move — three ZELEON energy drink cans';
 export const PAGES = {
   '/': { title: 'ZELEON | Premium Energy Drinks', description: 'Discover ZELEON premium energy drinks. Explore bold flavors and our collection of classic, boost blend, and zero sugar drinks.' },
   '/shop/': { title: 'Shop Energy Drinks | ZELEON', description: 'Explore the ZELEON energy drink collection. Discover classic flavors, boost blends, and zero sugar options. Find your next favorite energy drink.' },
@@ -28,7 +30,7 @@ export function metadata(path, product = null) {
     page = { title: `${product.name} | ZELEON`, description: `Explore ${product.name}${product.categoryName ? ` from the ZELEON ${product.categoryName} collection` : ' at ZELEON'}. View product details and price.` };
   }
   const robots = isProduct ? 'noindex, follow' : page ? 'index, follow' : 'noindex, nofollow';
-  if (!page) return { title: isProduct ? 'Product unavailable | ZELEON' : 'ZELEON', description: '', canonical: null, image: '', schemas: [], robots };
+  if (!page) return { title: isProduct ? 'Product unavailable | ZELEON' : 'ZELEON', description: '', canonical: null, image: '', imageAlt: '', schemas: [], robots };
   const canonical = ORIGIN + (isProduct ? `/product/${encodeURIComponent(String(product.id))}/` : path);
   const schemas = [];
   if (path === '/') schemas.push(
@@ -44,5 +46,14 @@ export function metadata(path, product = null) {
     }
     schemas.push(schema);
   }
-  return { ...page, canonical, image: isProduct ? safeImage(product.image) : BRAND_IMAGE, schemas, robots };
+  const productImage = isProduct ? safeImage(product.image) : BRAND_IMAGE;
+  const hasProductImage = productImage !== BRAND_IMAGE;
+  return {
+    ...page,
+    canonical,
+    image: hasProductImage ? productImage : ORIGIN + HERO_IMAGE_PATH,
+    imageAlt: hasProductImage ? product.name : HERO_IMAGE_ALT,
+    schemas,
+    robots,
+  };
 }

@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { JSDOM } from 'jsdom';
 import { readEntries, productAliases } from './sitemap.mjs';
-import { metadata } from '../src/app/seo-metadata.mjs';
+import { HERO_IMAGE_PATH, metadata } from '../src/app/seo-metadata.mjs';
 import { serveStatic } from './static-server.mjs';
 import { faviconFor, checkFavicon, checkSnippetDirectives } from './search-appearance.mjs';
 
@@ -99,6 +99,31 @@ export async function validatePrerender(directory = join(root, 'dist/zeleon/brow
   console.log(JSON.stringify({ prerendered: results, favicon: { path: favicon.url.pathname, ...icon }, slugRedirects: aliases.length, privateShells: 'empty/noindex' }));
 }
 
+async function captureHeroShareImage(page, directory) {
+  const cover = page.locator('#hero-share-cover');
+  await page.locator('app-home-hero .hero').evaluate(hero => {
+    const copy = hero.cloneNode(true);
+    copy.id = 'hero-share-cover';
+    copy.querySelector('.heroBox').remove();
+    document.body.appendChild(copy);
+  });
+  await page.addStyleTag({ content: `
+    #hero-share-cover {
+      position: fixed; top: 0; left: 0; z-index: 2147483647;
+      width: 1200px; height: 630px; min-height: 0;
+      margin: 0; border-radius: 0; overflow: hidden;
+      background: linear-gradient(to bottom, #001f3f, #003b8e 16%, #007bff 34%, #00bfff 52%, #f68458);
+      color: white;
+    }
+    #hero-share-cover .hero-content { height: 100%; justify-content: flex-start; }
+    #hero-share-cover h1 { margin: 37px 0 0; font-size: 96px; line-height: .87; transform: none; }
+    #hero-share-cover .heroImages { top: 215px; }
+    #hero-share-cover .heroImages img { width: 245px; animation: none; }
+  ` });
+  await cover.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
+  await cover.screenshot({ path: join(directory, HERO_IMAGE_PATH.slice(1)), type: 'jpeg', quality: 88 });
+}
+
 export async function prerender(directory = join(root, 'dist/zeleon/browser')) {
   const entries = await readEntries(join(directory, 'sitemap.xml'));
   const rows = JSON.parse(await readFile(join(root, 'tmp/prerender-products.json'), 'utf8'));
@@ -177,6 +202,7 @@ export async function prerender(directory = join(root, 'dist/zeleon/browser')) {
           document.head.appendChild(style);
         });
         await writeFile(join(directory, path.slice(1), 'index.html'), await page.content(), 'utf8');
+        if (path === '/') await captureHeroShareImage(page, directory);
       } finally { await context.close(); }
     }
   } finally { await browser?.close(); await server.close(); }
